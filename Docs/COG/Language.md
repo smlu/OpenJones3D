@@ -120,6 +120,8 @@ Comment syntax depends on the section:
 - in the `code` section, the lexer supports `# ...` and `// ...` line comments
 - `/* ... */` comments are not supported by the current lexer
 - in the `code` section, `;` is a statement terminator, not a comment marker
+- comments may contain bytes from 0x80 up, such as the Latin-1 `ë` in `10_sea_vol_frets.cog`; the lexer treats
+  them as ordinary characters (before 2026-12-07 it read past its character-class table on them)
 
 Example:
 

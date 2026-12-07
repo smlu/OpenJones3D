@@ -450,6 +450,17 @@ static int yyinput YY_PROTO(( void ));
 static int input YY_PROTO(( void ));
 #endif
 
+/* Fixed: yy_ec has only 128 entries but YY_CHAR is signed char, so a byte >=
+ * 0x80 (e.g. the "ë" in a game-script comment) indexed the table out of bounds.
+ * Read the char as unsigned and route anything outside the table to the
+ * "other character" equivalence class 1.
+ */
+static YY_CHAR sithCogFlex_GetCharClass( char ch )
+    {
+    unsigned char c = (unsigned char)ch;
+    return ( c < 128 ) ? yy_ec[c] : 1;
+    }
+
 YY_DECL
     {
     register yy_state_type yy_current_state;
@@ -498,7 +509,7 @@ YY_DECL
 yy_match:
 	do
 	    {
-	    register YY_CHAR yy_c = yy_ec[*yy_cp];
+	    register YY_CHAR yy_c = sithCogFlex_GetCharClass(*yy_cp); /* Fixed: clamp high bytes to class 1 */
 	    if ( yy_accept[yy_current_state] )
 		{
 		yy_last_accepting_state = yy_current_state;
@@ -923,7 +934,7 @@ static yy_state_type yy_get_previous_state()
 
     for ( yy_cp = yytext + YY_MORE_ADJ; yy_cp < yy_c_buf_p; ++yy_cp )
 	{
-	register YY_CHAR yy_c = (*yy_cp ? yy_ec[*yy_cp] : 1);
+	register YY_CHAR yy_c = (*yy_cp ? sithCogFlex_GetCharClass(*yy_cp) : 1); /* Fixed: clamp high bytes to class 1 */
 	if ( yy_accept[yy_current_state] )
 	    {
 	    yy_last_accepting_state = yy_current_state;
