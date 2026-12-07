@@ -19,6 +19,7 @@
 #include <sound/Sound.h>
 
 #include <std/General/stdConfig.h>
+#include <std/General/stdConffile.h>
 #include <std/General/stdMemory.h>
 #include <std/General/stdPlatform.h>
 #include <std/General/stdUtil.h>
@@ -602,8 +603,11 @@ void J3DAPI sithVoice_AddSubtitle(unsigned int msecSoundLen, const char* pSoundF
         {
             size_t numSubtitles = sithVoice_numSubtitleInfos;
 
-            char aCurVoiceLine[256] = { 0 };
-            char aVoiceLines[256]   = { 0 };
+            // Fixed: aVoiceLines collects the already shown lines of one voice line, i.e. the whole
+            //        text, which localized tables put beyond 255 bytes; the old 256-byte buffer cut the
+            //        comparison text. aCurVoiceLine holds one stored line, so it keeps that size.
+            char aCurVoiceLine[256]                = { 0 };
+            char aVoiceLines[STDCONFFILE_LINESIZE] = { 0 };
 
             unsigned int curTime = stdPlatform_GetTimeMsec();
             while ( sithVoice_numSubtitleInfos > 0
@@ -703,6 +707,8 @@ void J3DAPI sithVoice_AddSubtitle(unsigned int msecSoundLen, const char* pSoundF
 
             SithVoiceSubtitleInfo* pInfo = &sithVoice_aSubtitleInfos[sithVoice_numSubtitleInfos];
 
+            // TODO: aSubtitleText keeps one wrapped display line, so a voice line whose first word is
+            //        wider than the screen is cut at 255 bytes here and the rest is dropped.
             if ( pLineEnd )
             {
                 STD_STRNCPY(pInfo->aSubtitleText, pCurLine, pLineEnd - pCurLine); // Fixed: By using STD_STNRCPY to ensure null termination
