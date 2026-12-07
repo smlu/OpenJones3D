@@ -3,6 +3,7 @@ set(SITH_WORLD_DIR "${CMAKE_CURRENT_LIST_DIR}/..")
 
 set(SITH_WORLD_TEST_SOURCES
     "${SITH_WORLD_DIR}/Cog/Tests/sithCogTest.c"
+    "${SITH_WORLD_DIR}/Cog/Tests/sithCogParseTest.c"
     "${SITH_WORLD_DIR}/World/Tests/sithTemplateTest.c"
     "${SITH_WORLD_DIR}/World/Tests/sithThingTest.c"
     "${SITH_WORLD_DIR}/World/Tests/sithVoiceTest.c"
@@ -10,6 +11,9 @@ set(SITH_WORLD_TEST_SOURCES
 
 set(SITH_WORLD_TESTED_SOURCES
     "${SITH_WORLD_DIR}/Cog/sithCog.c"
+    "${SITH_WORLD_DIR}/Cog/sithCogParse.c"
+    "${SITH_WORLD_DIR}/Cog/sithCogFlex.c"
+    "${SITH_WORLD_DIR}/Cog/sithCogYacc.c"
     "${SITH_WORLD_DIR}/World/sithTemplate.c"
     "${SITH_WORLD_DIR}/World/sithThing.c"
     "${SITH_WORLD_DIR}/World/sithVoice.c"
@@ -19,9 +23,33 @@ set(SITH_WORLD_TESTED_SOURCES
 set_property(SOURCE "${SITH_WORLD_DIR}/Cog/sithCog.c" PROPERTY COMPILE_DEFINITIONS
     J3D_LOCAL_RTI
     sithConsole_PrintString=sithCogTest_PrintString
+    stdMemory_Malloc=sithThingTest_MemoryMalloc
+    stdMemory_Free=sithThingTest_MemoryFree
+    stdHashtbl_New=sithThingTest_HashtblNew
+    stdHashtbl_Free=sithThingTest_HashtblFree
+)
+
+# The COG parser trio is compiled with the world seams so sithCogParseTest can load scripts
+# through the counted allocator and the file services of its own host services.
+set_property(SOURCE
+    "${SITH_WORLD_DIR}/Cog/sithCogParse.c"
+    "${SITH_WORLD_DIR}/Cog/sithCogFlex.c"
+    "${SITH_WORLD_DIR}/Cog/sithCogYacc.c"
+    PROPERTY COMPILE_DEFINITIONS
+    J3D_LOCAL_RTI
+    stdMemory_Malloc=sithThingTest_MemoryMalloc
+    stdMemory_Free=sithThingTest_MemoryFree
+    stdHashtbl_New=sithThingTest_HashtblNew
+    stdHashtbl_Free=sithThingTest_HashtblFree
+    stdHashtbl_Add=sithThingTest_HashtblAdd
+    stdHashtbl_Find=sithThingTest_HashtblFind
 )
 
 set_property(SOURCE "${SITH_WORLD_DIR}/Cog/Tests/sithCogTest.c" PROPERTY COMPILE_DEFINITIONS
+    J3D_LOCAL_RTI
+)
+
+set_property(SOURCE "${SITH_WORLD_DIR}/Cog/Tests/sithCogParseTest.c" PROPERTY COMPILE_DEFINITIONS
     J3D_LOCAL_RTI
 )
 
@@ -94,6 +122,7 @@ set(SITH_WORLD_SUITES
     sithTemplate
     sithVoice
     sithCog
+    sithCogParse
 )
 
 sith_add_test_suite(sithWorldSuite
@@ -101,6 +130,12 @@ sith_add_test_suite(sithWorldSuite
     TESTS       ${SITH_WORLD_TEST_SOURCES}
     TESTED      ${SITH_WORLD_TESTED_SOURCES}
     SCAN        "${SITH_WORLD_DIR}/World/Tests/sithThingTestSupport.h"
+    # yylex, yyparse and yyout are defined where the column-0 scanner does not see the name
+    # (the YY_DECL macro, a lone `yyparse` line, and a second variable on the yyin line)
+    NAMES
+        yylex
+        yyparse
+        yyout
     # Globals of the retail executable that only these tests define locally; the files built without the local
     # storage switch see the headers' macros for them
     EXCLUDE
