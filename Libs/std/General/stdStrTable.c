@@ -2,6 +2,7 @@
 #include <std/RTI/symbols.h>
 
 #include "std.h"
+#include "stdConffile.h"
 #include "stdHashtbl.h"
 #include "stdMemory.h"
 #include "stdStrTable.h"
@@ -29,8 +30,11 @@ void stdStrTable_ResetGlobals(void)
 
 int J3DAPI stdStrTable_Load(tStringTable* pStrTable, const char* pFilename)
 {
-    char aLine[276] = { 0 };
-    char aBuf[256]  = { 0 };
+    // Fixed: The original cut table lines at 276 and keys and values at 256 bytes, so long localized
+    //        voice lines lost their tail and the closing quote, which failed the whole load. Use the
+    //        config line limit; a line longer than that still fails the load.
+    char aLine[STDCONFFILE_LINESIZE] = { 0 };
+    char aBuf[STDCONFFILE_LINESIZE]  = { 0 };
 
     STD_ASSERTREL(pStrTable != NULL);
     STD_ASSERTREL(pStrTable->magic != 'sTbl');

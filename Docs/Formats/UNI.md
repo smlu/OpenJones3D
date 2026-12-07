@@ -42,6 +42,7 @@ Those paths are hardcoded in [`sithString_Startup()`](../../Libs/sith/Main/sithS
 | Empty lines | Skipped automatically. |
 | Quoted strings | Required for the key and the value. |
 | Escape syntax | No dedicated escape processing is implemented. The parser effectively uses the first and last double quote on the line as the string bounds. Embedded quotes therefore remain part of the value text. |
+| Line length | A line of up to 4093 characters plus its newline is read whole (`STDCONFFILE_LINESIZE - 3`; the original loader stopped at 276). A longer line is cut, loses its closing quote and fails the load. |
 
 ## File Layout
 
